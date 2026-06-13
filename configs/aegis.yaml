@@ -1,0 +1,59 @@
+# Aegis configuration.
+#
+# Precedence (low -> high): built-in defaults < this file < environment.
+# Environment overrides use the AEGIS_ prefix with underscores for nesting,
+# e.g. AEGIS_AI_PROVIDER=openai, AEGIS_LOGGER_LEVEL=debug.
+#
+# Nothing in Aegis is hardcoded; every value below has a documented default and
+# may be omitted. Secrets (API keys) are best supplied via environment.
+
+app:
+  name: Aegis
+  data_dir: ~/.aegis            # databases, logs, plugin state live here
+  environment: development      # development | production
+
+logger:
+  level: info                   # debug | info | warn | error
+  encoding: console             # console (human) | json (machine)
+  outputs:
+    - stderr                    # stderr | stdout | /path/to/file.log
+
+ai:
+  provider: ollama              # active provider key from `providers` below
+  temperature: 0.7
+  max_tokens: 2048
+  providers:
+    ollama:
+      model: llama3.1
+      embed_model: nomic-embed-text
+      base_url: http://localhost:11434
+      timeout: 120s
+    openai:
+      model: gpt-4o
+      embed_model: text-embedding-3-small
+      # api_key: set via AEGIS_AI_PROVIDERS_OPENAI_API_KEY or OPENAI_API_KEY
+      timeout: 60s
+
+memory:
+  driver: sqlite                # sqlite now; pgvector later
+  dsn: memory.db                # relative paths resolve under app.data_dir
+  max_conversations: 100
+
+ui:
+  theme: aegis-dark
+  mouse: true
+  animations: true
+  refresh_interval: 2s
+
+scheduler:
+  enabled: true
+  timezone: Local
+
+plugins:
+  enabled: true
+  dir: plugins                  # resolves under app.data_dir
+
+tools:
+  enabled: true
+  confirm_dangerous: true       # require confirmation for destructive actions
+  allowlist: []                 # empty = all registered tools permitted
